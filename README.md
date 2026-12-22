@@ -2,11 +2,12 @@
 
 **TRIAX-500** is a 3-DOF translational parallel robot (Orthoglide-type, 3-PRPaR) designed for **remote handling in radioactive areas** (hot cells, accelerator target areas, fusion maintenance) and **precision positioning** (assembly, inspection, light machining).
 
-It covers a **500 mm cube** with **0.051 mm deflection under 10 N**, κ ≤ 6.49 everywhere, and has **no motor, cable or electronics on any moving link**.
+It covers a **500 mm cube** with **0.056 mm deflection under 10 N**, κ ≤ 6.49 everywhere, and has **no motor, cable or electronics on any moving link**.
 
 <p align="center">
-  <img src="media/animations/cad_animation.gif" width="640" alt="TRIAX-500 tracing the edges of its 500 mm workspace">
+  <img src="media/animations/triax500_simulation.gif" width="900" alt="TRIAX-500 duty-cycle simulation: CAD motion with live condition number, deflection, motor torque and clearance">
 </p>
+<p align="center"><sub>Duty-cycle simulation along all 12 edges of the workspace (0.5 m/s, 5 m/s², 3 kg payload). Every frame: κ, VJM deflection, inverse dynamics, and clearance between all CAD bodies. <a href="media/animations/triax500_simulation.mp4">Full-quality video</a></sub></p>
 
 **Origin:** this began as my DESRO design project (M1 CORO, École Centrale de Nantes, 2026-27, supervised by Prof. Stéphane Caro). The application study and roadmap below take it further, towards a deployable machine.
 Author: **Ashish Devadas**
@@ -20,7 +21,7 @@ Author: **Ashish Devadas**
 | All 3 motors fixed on the frame; legs, joints and platform are passive metal parts | Motors and electronics can sit behind shielding or outside the high-dose zone. Passive steel parts tolerate radiation far better than electronics |
 | No cables on moving links | Nothing to snag, wear or trap contamination; simpler decontamination |
 | Pure translation, isotropic at home (κ = 1), orthogonal axes | Behaves like an X-Y-Z machine: intuitive for teleoperation with a master arm or joystick |
-| 0.051 mm deflection under 10 N anywhere in a 500 mm cube | Precise tool or gripper placement under contact forces |
+| 0.056 mm deflection under 10 N anywhere in a 500 mm cube | Precise tool or gripper placement under contact forces |
 | Accuracy limited by repeatable geometric errors (Monte Carlo) | Can be corrected by calibration instead of very tight machining |
 | Frame of three orthogonal linear axes | Built from standard machine-tool parts (ball screws, profile rails) |
 
@@ -38,11 +39,12 @@ Author: **Ashish Devadas**
 | Regular workspace | 500 mm cube | 500 mm cube, singularity-free |
 | Inverse condition number | > 0.1 (κ ≤ 10) | κmax = **6.49** |
 | Compactness | as small as possible | 1169 mm kinematic size |
-| Stiffness | 10 N in any direction → < 0.1 mm | **0.051 mm** worst case |
+| Stiffness | 10 N in any direction → < 0.1 mm | **0.056 mm** worst case |
+| Motors (duty cycle) | within servo rating | peak **1.67 N·m** of 2.39 N·m rated |
 
 ## Engineering highlights
 
-The Orthoglide architecture comes from Wenger and Chablat [1, 2]. I kept their kinematics and added five things that change the final machine:
+The Orthoglide architecture comes from Wenger and Chablat [1, 2]. I kept their kinematics and added six things that change the final machine:
 
 | # | Contribution | Result | Effect on the design |
 |---|---|---|---|
@@ -51,6 +53,7 @@ The Orthoglide architecture comes from Wenger and Chablat [1, 2]. I kept their k
 | 3 | Rail-tilt family dᵢ(ψ), Orthoglide as one member | Tilting halves κmax but saves < 2 % size | Kept orthogonal rails |
 | 4 | Monte Carlo tolerance analysis | Rail angle error causes ~90 % of position error | Calibration over tight tolerances |
 | 5 | Stiffness chain: Jacobian → VJM → solid FEA | Jacobian model 4× optimistic; first bracket failed (0.103 mm) | Twin rails, 7204 joint bearings, new bracket |
+| 6 | Duty-cycle simulation: inverse dynamics, clearance every frame, stiffness ellipsoids, modal analysis | The stiff bracket weighed 39 kg; peak torque 70 % of rated; lowest mode 27 Hz at one corner | Hollow aluminium bracket (7.8 kg); 750 W servo confirmed |
 
 ## Final design
 
@@ -65,8 +68,12 @@ The Orthoglide architecture comes from Wenger and Chablat [1, 2]. I kept their k
 | Slider stroke / rail length | 619 mm / 829 mm |
 | Axes | 2 rails (size 20) per axis, Ø20 lead 20 ball screw, 750 W servo |
 | Revolute joints | 7204 angular-contact pair, 70 mm spread |
+| Slider bracket | hollow aluminium box (EN AW-6082), 30 mm plate, 10 mm walls, 7.8 kg |
+| Moving mass | 10.8 kg per slider, 6.2 kg platform (incl. 3 kg payload) |
 | κmax | 6.49 |
-| Worst deflection at 10 N | 0.051 mm |
+| Worst deflection at 10 N | 0.056 mm |
+| Peak / RMS motor torque | 1.67 / 0.63 N·m (rated 2.39 N·m) |
+| Lowest natural frequency | 27 Hz at the worst corner, 60-140 Hz over most of the workspace |
 | Accuracy before calibration | 0.44 mm worst, 0.08 mm average (95th pct) |
 | Minimum clearance (27 poses) | 20 mm |
 | Overall size | 1735 mm cube incl. platform sweep |
@@ -104,7 +111,23 @@ General arrangement drawing: [`cad/GA_drawing_A3.pdf`](cad/GA_drawing_A3.pdf)
 ### FEA of the slider bracket
 <img src="media/figures/f8_bracket_fea.png" width="720">
 
+The second shape passed but was a 39 kg block of steel. The final bracket keeps the same outside shape as a hollow aluminium box: 7.8 kg, robot deflection 0.051 → 0.056 mm.
+
+### Motor torque vs servo limits
+Inverse dynamics along the duty path, plus the worst velocity and acceleration directions at every point of a 7³ grid.
+<img src="media/figures/f12_motor.png" width="760">
+
+### Stiffness ellipsoids
+Near the centre the robot is equally stiff in all directions (0.002 mm). Near the corner closest to the motors it becomes soft in one direction only (0.056 mm along a needle, 0.001 mm across).
+<img src="media/figures/f13_ellipsoids.png" width="760">
+
+### Natural frequencies
+Platform modes from the VJM stiffness with lumped masses; leg tube, ball screw and bracket (solid FEA) checked separately. The 27 Hz platform mode at one corner is the dynamic limit.
+<img src="media/figures/f14_modal.png" width="760">
+
 ## Animations
+
+Duty-cycle simulation: see the top of this page ([MP4](media/animations/triax500_simulation.mp4)).
 
 | Kinematic model (MATLAB) | Full CAD model |
 |---|---|
@@ -119,7 +142,8 @@ Full-quality videos: [`media/animations/`](media/animations)
 - [ ] Geometric calibration procedure (target: 0.44 mm down to ~0.05 mm)
 - [ ] ROS 2 + MoveIt / Gazebo model with teleoperation from a joystick or master arm
 - [ ] Radiation-aware version: shielded actuators, rad-tolerant sensors, material and lubricant selection
-- [ ] Full-assembly FEA (legs + joints + frame) and modal analysis
+- [x] Duty-cycle dynamics, stiffness ellipsoids, modal analysis (lumped platform + bracket FEA)
+- [ ] Frame design, included in the stiffness and modal models
 - [ ] Desktop-scale 3D-printed prototype to validate kinematics and calibration
 
 ## Repository structure
@@ -130,6 +154,7 @@ matlab/      Kinematics, optimisation, stiffness, Monte Carlo, rail-tilt, archit
 cad/         Parametric CAD (CadQuery), views, animation, GA drawing
 cad/step/    STEP assemblies at centre, worst corner and far corner
 fea/         Solid FEA of the slider bracket (scikit-fem)
+sim/         Duty-cycle simulation, inverse dynamics, stiffness ellipsoids, modal analysis
 media/       Figures and animations
 ```
 
@@ -150,6 +175,11 @@ python cad_views.py      # standard views + GA drawing
 python animate.py        # CAD animation (needs ffmpeg)
 cd ../fea
 python fea_bracket.py    # bracket FEA
+cd ../sim
+python sim_core.py       # checks the VJM port against MATLAB (0.0562 mm)
+python sim_data.py       # per-frame data along the duty path
+python analysis.py       # motor, ellipsoid and modal figures
+python sim_video.py      # simulation video frames
 ```
 
 The STEP files open in FreeCAD, SolidWorks, CATIA, Fusion 360 or any STEP viewer.

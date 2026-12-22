@@ -36,7 +36,7 @@ Mrec = M; Mrec.Do = 0.025; Mrec.Di = 0.021; Mrec.w = 0.060;
 Mrec.ka = 1.03e8; Mrec.kjr = 2.45e5;
 Mrec.kg = 1e9; Mrec.kgr = 4e6; Mrec.kroll = 5.8e6;     % twin-rail guide
 Mrec.le = -0.145; Mrec.ln = -0.283;                     % carriage centre 283 mm below joint
-Mrec.kbr = 2.08e8; Mrec.kbe = 2.22e8;                   % bracket stiffness from solid FEA (fea_bracket.py)
+Mrec.kbr = 3.25e7; Mrec.kbe = 4.82e7;                   % hollow aluminium bracket (30 mm plate, 10 mm walls), solid FEA (sim/bracket_modal_al.py)
 % Same bracket on ONE rail (narrow carriage: low roll stiffness, catalogue-dependent)
 Mone = Mrec; Mone.kg = 5e8; Mone.kgr = 2e6; Mone.kroll = 2e4;
 

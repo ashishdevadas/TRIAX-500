@@ -70,8 +70,8 @@ if __name__ == '__main__':
     rows = [('Architecture', 'Orthoglide-type 3-PRPaR'), ('Workspace', 'cube 500 mm (dashed)'),
             ('Leg length', '670 mm, 2 x tube 25x2'), ('Slider stroke', '619 mm'),
             ('Rails', '2 x size 20 per axis, 829 mm'), ('Ball screw', 'd20 lead 20, 750 W servo'),
-            ('Joint bracket', '220 mm, web 190 x 80, plate 30'), ('Revolute joints', '7204 pair, 70 mm spread'),
-            ('kappa max', '6.49'), ('Deflection @ 10 N', '0.051 mm'), ('Min. clearance', '20 mm')]
+            ('Joint bracket', 'Al box 220 mm, 30 mm plate, 10 mm walls'), ('Revolute joints', '7204 pair, 70 mm spread'),
+            ('kappa max', '6.49'), ('Deflection @ 10 N', '0.056 mm'), ('Min. clearance', '20 mm')]
     y = 0.98; axt.text(0, y, 'MAIN DATA', fontsize=12, weight='bold'); y -= 0.045
     for k, v in rows:
         axt.text(0, y, k, fontsize=9, weight='bold'); axt.text(0.42, y, v, fontsize=9); y -= 0.034
