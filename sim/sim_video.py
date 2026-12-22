@@ -3,7 +3,7 @@ import numpy as np, sys, os, subprocess
 sys.path.insert(0, '../cad')
 import matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt
 from matplotlib.collections import PolyCollection, LineCollection
-import desro_cad as D, export_render as R, cad_views as V
+import desro_cad as D, export_render as R, cad_views as V, zrender as Z
 import sim_core as SC
 
 d = np.load('sim_data.npz'); t, P = d['t'], d['P']
@@ -34,9 +34,9 @@ for f in range(start, stop):
     mov = D.build_moving(Pmm[f]); TT, CC = [FT], [FC]
     for k, sh in mov.items():
         tr = R.mesh(sh, 2.0); TT.append(tr); CC.append(np.tile(D.color_of(k), (len(tr), 1)))
-    P2, col, _, _ = V.project(np.concatenate(TT), np.concatenate(CC), VIEW, UP)
-    axC.clear(); axC.add_collection(PolyCollection(P2, facecolors=col, edgecolors=col, linewidths=0.15))
-    axC.add_collection(LineCollection(cube, colors='k', linestyles=(0, (4, 3)), linewidths=0.6))
+    img = Z.render(np.concatenate(TT), np.concatenate(CC), VIEW, UP, lo, hi, px_per_mm=0.9, ss=3)
+    axC.clear(); axC.imshow(img, extent=(lo[0], hi[0], lo[1], hi[1]), interpolation='lanczos', zorder=1)
+    axC.add_collection(LineCollection(cube, colors='k', linestyles=(0, (4, 3)), linewidths=0.6, zorder=2))
     axC.plot(*trace[:f + 1].T, color='#d62728', lw=1.6)
     axC.set_xlim(lo[0], hi[0]); axC.set_ylim(lo[1], hi[1]); axC.set_aspect('equal'); axC.axis('off')
     for ax, (ttl, y, lim, ltxt, yl) in zip(axs, rows):

@@ -2,7 +2,7 @@
 import numpy as np, datetime, matplotlib; matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 from matplotlib.collections import PolyCollection, LineCollection
-import desro_cad as D, export_render as R
+import desro_cad as D, export_render as R, zrender as Z
 s, a = D.P_['s'], D.P_['a']
 
 def scene(p, tol=1.2):
@@ -26,11 +26,12 @@ def cube_lines(r, u):
     E = [(i, j) for i in range(8) for j in range(i + 1, 8) if np.sum(np.abs(V[i] - V[j]) > 1) == 1]
     return [[(V[i] @ r, V[i] @ u), (V[j] @ r, V[j] @ u)] for i, j in E]
 
-def draw(ax, T, C, d, up, title, dims=False, cube=False):
-    P2, col, r, u = project(T, C, d, up)
-    ax.add_collection(PolyCollection(P2, facecolors=col, edgecolors=col, linewidths=0.15))
-    if cube: ax.add_collection(LineCollection(cube_lines(r, u), colors='k', linestyles=(0, (4, 3)), linewidths=0.6))
-    xy = P2.reshape(-1, 2); lo, hi = xy.min(0), xy.max(0)
+def draw(ax, T, C, d, up, title, dims=False, cube=False, pxmm=1.6):
+    dd, r, u = Z.basis(d, up)
+    xy = np.stack([T @ r, T @ u], -1).reshape(-1, 2); lo, hi = xy.min(0), xy.max(0)
+    img = Z.render(T, C, d, up, lo - 5, hi + 5, px_per_mm=pxmm)
+    ax.imshow(img, extent=(lo[0] - 5, hi[0] + 5, lo[1] - 5, hi[1] + 5), interpolation='lanczos', zorder=1)
+    if cube: ax.add_collection(LineCollection(cube_lines(r, u), colors='k', linestyles=(0, (4, 3)), linewidths=0.6, zorder=2))
     ax.set_xlim(lo[0] - 90, hi[0] + 60); ax.set_ylim(lo[1] - 110, hi[1] + 60)
     ax.set_aspect('equal'); ax.axis('off')
     ax.set_title(title, fontsize=10, weight='bold', loc='left')
