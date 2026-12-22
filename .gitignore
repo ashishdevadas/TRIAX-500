@@ -1,0 +1,8 @@
+*.asv
+*.mat
+__pycache__/
+*.pyc
+.DS_Store
+SUMMARY.txt
+diary*.txt
+*.csv

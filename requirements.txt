@@ -1,0 +1,6 @@
+numpy
+matplotlib
+cadquery
+scikit-fem
+scipy
+pillow
